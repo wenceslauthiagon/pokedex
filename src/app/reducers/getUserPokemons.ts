@@ -21,8 +21,8 @@ export const getUserPokemons = createAsyncThunk(
       const fetchedPokemons = await getDocs(firestoreQuery);
       if (fetchedPokemons.docs.length) {
         const userPokemons: userPokemonsType[] = [];
-        fetchedPokemons.forEach(async (pokemon) => {
-          const pokemons = await pokemon.data().pokemon;
+        fetchedPokemons.forEach((pokemon) => {
+          const pokemons = pokemon.data().pokemon;
           // @ts-ignore
           let image = images[pokemons.id];
           if (!image) {

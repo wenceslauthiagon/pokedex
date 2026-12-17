@@ -36,10 +36,22 @@ function PokemonCardGrid({ pokemons }: { pokemons: userPokemonsType[] }) {
                     <FaTrash
                       className="trash"
                       onClick={async () => {
-                        await dispatch(
-                          removePokemonFromUserList({ id: data.firebaseId! })
-                        );
-                        dispatch(setToast("Pokemon Removed Successfully."));
+                        try {
+                          await dispatch(
+                            removePokemonFromUserList({
+                              id: data.firebaseId!,
+                            })
+                          ).unwrap();
+                          dispatch(
+                            setToast("Pokemon Removed Successfully.")
+                          );
+                        } catch (error) {
+                          dispatch(
+                            setToast(
+                              "Could not remove Pokemon. Please try again."
+                            )
+                          );
+                        }
                       }}
                     />
                   )}

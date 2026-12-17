@@ -45,7 +45,7 @@ function CompareContainer({
           <div className="pokemon-type-icons">
             {createStatsArray(pokemon?.types!, "strength").map(
               (stat: { image: string }) => (
-                <div className="pokemon-type">
+                <div className="pokemon-type" key={stat.image}>
                   <img src={stat.image} alt="" className="pokemon-type-image" />
                 </div>
               )
@@ -57,7 +57,7 @@ function CompareContainer({
           <div className="pokemon-type-icons">
             {createStatsArray(pokemon?.types!, "weakness").map(
               (stat: { image: string }) => (
-                <div className="pokemon-type">
+                <div className="pokemon-type" key={stat.image}>
                   <img src={stat.image} alt="" className="pokemon-type-image" />
                 </div>
               )
@@ -69,7 +69,7 @@ function CompareContainer({
           <div className="pokemon-type-icons">
             {createStatsArray(pokemon?.types!, "resistance").map(
               (stat: { image: string }) => (
-                <div className="pokemon-type">
+                <div className="pokemon-type" key={stat.image}>
                   <img src={stat.image} alt="" className="pokemon-type-image" />
                 </div>
               )
@@ -81,7 +81,7 @@ function CompareContainer({
           <div className="pokemon-type-icons">
             {createStatsArray(pokemon?.types!, "vulnerable").map(
               (stat: { image: string }) => (
-                <div className="pokemon-type">
+                <div className="pokemon-type" key={stat.image}>
                   <img src={stat.image} alt="" className="pokemon-type-image" />
                 </div>
               )
@@ -102,7 +102,7 @@ function CompareContainer({
         </div>
       )}
       {pokemon && (
-        <div className="compare-element" key={pokemon?.id}>
+        <div className="compare-element">
           <div className="compare-info">
             <div className="compare-details">
               <h3>{pokemon?.name}</h3>
@@ -119,7 +119,7 @@ function CompareContainer({
                   {pokemon?.types.map((type: pokemonTypeInterface) => {
                     const keys = Object.keys(type);
                     return (
-                      <div className="pokemon-type">
+                      <div className="pokemon-type" key={keys[0]}>
                         <img
                           src={type[keys[0]].image}
                           alt="pokemon type"

@@ -1,0 +1,20 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{userId} {
+      allow read: if request.auth != null && request.auth.uid == resource.data.uid;
+      allow create: if request.auth != null
+        && request.auth.uid == request.resource.data.uid
+        && request.resource.data.email == request.auth.token.email;
+      allow update, delete: if false;
+    }
+
+    match /pokemonList/{docId} {
+      allow read, delete: if request.auth != null
+        && resource.data.email == request.auth.token.email;
+      allow create: if request.auth != null
+        && request.resource.data.email == request.auth.token.email;
+      allow update: if false;
+    }
+  }
+}
