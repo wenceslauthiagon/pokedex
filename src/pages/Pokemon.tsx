@@ -12,11 +12,10 @@ import CapableMoves from "./Pokemon/CapableMoves";
 import Description from "./Pokemon/Description";
 import { useAppDispatch, useAppSelector } from "../app/hooks";
 import { setCurrentPokemon } from "../app/slices/PokemonSlice";
-import { setPokemonTab } from "../app/slices/AppSlice";
+import { setPokemonTab, setToast } from "../app/slices/AppSlice";
 import Loader from "../components/Loader";
 import {
   pokemonRoute,
-  pokemonSpeciesRoute,
   pokemonTabs,
 } from "../utils/constants";
 
@@ -76,52 +75,64 @@ function Pokemon() {
   const [isDataLoading, setIsDataLoading] = useState(true);
   const getPokemonInfo = useCallback(
     async (image) => {
-      const { data } = await axios.get(`${pokemonRoute}/${params.id}`);
-      const { data: dataEncounters } = await axios.get(
-        data.location_area_encounters
-      );
-
-      const {
-        data: {
-          evolution_chain: { url: evolutionURL },
-        },
-      } = await axios.get(`${pokemonSpeciesRoute}/${data.id}`);
-      const { data: evolutionData } = await axios.get(evolutionURL);
-
-      const pokemonAbilities = {
-        abilities: data.abilities.map(({ ability }) => ability.name),
-        moves: data.moves.map(({ move }) => move.name),
-      };
-
-      const encounters = [];
-      const evolution = getEvolutionData(evolutionData.chain);
-      let evolutionLevel;
-      evolutionLevel = evolution.find(
-        ({ pokemon }) => pokemon.name === data.name
-      ).level;
-      dataEncounters.forEach((encounter) => {
-        encounters.push(
-          encounter.location_area.name.toUpperCase().split("-").join(" ")
+      try {
+        const { data } = await axios.get(`${pokemonRoute}/${params.id}`);
+        const { data: dataEncounters } = await axios.get(
+          data.location_area_encounters
         );
-      });
-      const stats = await data.stats.map(({ stat, base_stat }) => ({
-        name: stat.name,
-        value: base_stat,
-      }));
-      dispatch(
-        setCurrentPokemon({
-          id: data.id,
-          name: data.name,
-          types: data.types.map(({ type: { name } }) => name),
-          image,
-          stats,
-          encounters,
-          evolutionLevel,
-          evolution,
-          pokemonAbilities,
-        })
-      );
-      setIsDataLoading(false);
+
+        const { data: speciesData } = await axios.get(data.species.url);
+        const { data: evolutionData } = await axios.get(
+          speciesData.evolution_chain.url
+        );
+
+        const speciesId = data.species.url.split("/").filter(Boolean).pop();
+        const resolvedImage =
+          image ??
+          images[speciesId] ??
+          defaultImages[speciesId] ??
+          images[data.id] ??
+          defaultImages[data.id];
+
+        const pokemonAbilities = {
+          abilities: data.abilities.map(({ ability }) => ability.name),
+          moves: data.moves.map(({ move }) => move.name),
+        };
+
+        const encounters = [];
+        const evolution = getEvolutionData(evolutionData.chain);
+        const evolutionLevel = evolution.find(
+          ({ pokemon }) => pokemon.name === speciesData.name
+        )?.level;
+        dataEncounters.forEach((encounter) => {
+          encounters.push(
+            encounter.location_area.name.toUpperCase().split("-").join(" ")
+          );
+        });
+        const stats = data.stats.map(({ stat, base_stat }) => ({
+          name: stat.name,
+          value: base_stat,
+        }));
+        dispatch(
+          setCurrentPokemon({
+            id: data.id,
+            name: data.name,
+            types: data.types.map(({ type: { name } }) => name),
+            image: resolvedImage,
+            stats,
+            encounters,
+            evolutionLevel,
+            evolution,
+            pokemonAbilities,
+          })
+        );
+        setIsDataLoading(false);
+      } catch (error) {
+        console.error(error);
+        dispatch(
+          setToast("Could not load this Pokemon. Please try another one.")
+        );
+      }
     },
     [params.id, dispatch, getEvolutionData]
   );
@@ -139,9 +150,13 @@ function Pokemon() {
       hueDistance: 0.083333333,
     };
     const getColor = async () => {
-      const color = await extractColors(imageElemet.src, options);
-      const root = document.documentElement;
-      root.style.setProperty("--accent-color", color[0].hex.split('"')[0]);
+      try {
+        const color = await extractColors(imageElemet.src, options);
+        const root = document.documentElement;
+        root.style.setProperty("--accent-color", color[0].hex.split('"')[0]);
+      } catch (error) {
+        console.error(error);
+      }
     };
     getColor();
     let image = images[params.id];

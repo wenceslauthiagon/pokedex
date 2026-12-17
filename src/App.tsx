@@ -48,7 +48,9 @@ export default function App() {
   return (
     <div className="main-container">
       <Background />
-      <BrowserRouter>
+      <BrowserRouter
+        future={{ v7_startTransition: true, v7_relativeSplatPath: true }}
+      >
         <Suspense fallback={<Loader />}>
           <div className="app">
             <Navbar />

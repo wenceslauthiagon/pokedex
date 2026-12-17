@@ -58,12 +58,9 @@ export const PokemonSlice = createSlice({
       state.userPokemons = action.payload!;
     });
     builder.addCase(removePokemonFromUserList.fulfilled, (state, action) => {
-      const userPokemons = [...state.userPokemons];
-      const index = userPokemons.findIndex(
-        (pokemon) => pokemon.firebaseId === action.payload?.id
+      state.userPokemons = state.userPokemons.filter(
+        (pokemon) => pokemon.firebaseId !== action.payload?.id
       );
-      userPokemons.splice(index, 1);
-      state.userPokemons = userPokemons;
     });
   },
 });
