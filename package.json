@@ -1,7 +1,12 @@
 {
   "name": "pokedex",
   "version": "0.1.0",
+  "description": "Pokédex built with React, TypeScript, Redux Toolkit and Firebase.",
+  "author": "Thiago Camilo Nonato Wenceslau",
   "private": true,
+  "overrides": {
+    "fork-ts-checker-webpack-plugin": "^6.5.3"
+  },
   "dependencies": {
     "@reduxjs/toolkit": "^1.9.2",
     "@testing-library/jest-dom": "^5.16.5",
@@ -23,7 +28,6 @@
     "react-scripts": "5.0.1",
     "react-toastify": "^9.1.1",
     "sass": "^1.58.1",
-    "typescript": "^4.9.5",
     "web-vitals": "^2.1.4"
   },
   "scripts": {
@@ -49,5 +53,8 @@
       "last 1 firefox version",
       "last 1 safari version"
     ]
+  },
+  "devDependencies": {
+    "typescript": "5.9.3"
   }
 }

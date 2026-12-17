@@ -53,7 +53,8 @@ export const addPokemonToList = createAsyncThunk(
         dispatch(setToast(`${pokemon.name} already part of your collection.`));
       }
     } catch (err) {
-      console.log({ err });
+      dispatch(setToast("Could not add Pokemon. Please try again."));
+      console.error(err);
     }
   }
 );
